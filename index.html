@@ -3,24 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Pinta10</title>
+<title>Pinta10 🎨</title>
 <style>
-body{margin:0;background:#111;color:#fff;text-align:center;font-family:Arial;overflow:hidden}
-#cores{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-.cor{width:36px;height:36px;border-radius:50%;border:3px solid #444}
-.ativa{border-color:#fff}
-button{padding:10px 16px;font-size:16px;margin:4px;border-radius:10px;border:0}
-#comprar{background:#00c853;color:#fff;font-weight:bold}
-canvas{background:#fff;display:block;touch-action:none}
-#pix{display:none;background:#222;padding:12px;word-break:break-all;font-size:12px;max-height:130px;overflow:auto}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;text-align:center;font-family:Arial;overflow:hidden}
+h1{margin:10px 0 2px;font-size:32px}
+h1 span{color:#00e676}
+p{margin:0 0 8px;color:#bbb;font-size:13px}
+#cred{background:#ffffff22;display:inline-block;padding:6px 16px;border-radius:20px;font-size:16px;margin-bottom:8px}
+#cores{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:4px 8px}
+.cor{width:38px;height:38px;border-radius:50%;border:3px solid #ffffff44;box-shadow:0 2px 6px #0008}
+.ativa{border-color:#fff;transform:scale(1.15)}
+button{padding:11px 18px;font-size:16px;margin:5px 3px;border-radius:12px;border:0;font-weight:bold}
+#comprar{background:linear-gradient(90deg,#00c853,#00e676);color:#fff;box-shadow:0 4px 14px #00c85366}
+.zoom{background:#ffffff22;color:#fff;width:48px}
+canvas{background:#fff;display:block;touch-action:none;border-top:4px solid #00e676}
+#pix{display:none;background:#fff;color:#111;padding:12px;word-break:break-all;font-size:12px;max-height:140px;overflow:auto}
+#pix button{background:#00c853;color:#fff}
 </style>
 </head>
 <body>
-<h2>Pinta10 - 1 bilhão de quadrados</h2>
-<div>Créditos: <b id="num">10</b></div>
+<h1>🎨 Pinta<span>10</span></h1>
+<p>1 bilhão de quadrados pra pintar • arrasta pra explorar</p>
+<div id="cred">🪙 Créditos: <b id="num">10</b></div>
 <div id="cores"></div>
-<button id="mais">+</button><button id="menos">-</button>
-<button id="comprar">Comprar 10 pintadas no Pix</button>
+<button class="zoom" id="mais">+</button>
+<button id="comprar">💸 +10 pintadas por R$1 no Pix</button>
+<button class="zoom" id="menos">−</button>
 <div id="pix"></div>
 <canvas id="tela"></canvas>
 <script>
@@ -37,7 +46,7 @@ cores.forEach(c=>{
 let cv=document.getElementById("tela"),ctx=cv.getContext("2d");
 function mostrar(){document.getElementById("num").innerText=creditos;localStorage.setItem("cred",creditos)}
 function desenhar(){
- cv.width=innerWidth;cv.height=innerHeight-260;
+ cv.width=innerWidth;cv.height=innerHeight-cv.offsetTop;
  ctx.fillStyle="white";ctx.fillRect(0,0,cv.width,cv.height);
  let s=26*zoom,x0=Math.floor(camX/s),y0=Math.floor(camY/s);
  let x1=x0+Math.ceil(cv.width/s)+1,y1=y0+Math.ceil(cv.height/s)+1;
@@ -45,7 +54,7 @@ function desenhar(){
   let c=pixels[x+","+y];
   if(c){ctx.fillStyle=c;ctx.fillRect(x*s-camX,y*s-camY,s,s)}
  }
- ctx.strokeStyle="#ccc";ctx.beginPath();
+ ctx.strokeStyle="#ddd";ctx.beginPath();
  for(let x=x0;x<=x1;x++){ctx.moveTo(x*s-camX,0);ctx.lineTo(x*s-camX,cv.height)}
  for(let y=y0;y<=y1;y++){ctx.moveTo(0,y*s-camY);ctx.lineTo(cv.width,y*s-camY)}
  ctx.stroke();
@@ -62,7 +71,7 @@ cv.addEventListener("pointermove",e=>{
 });
 cv.addEventListener("pointerup",e=>{
  apertou=false;if(moveu)return;
- if(creditos<=0){alert("Sem créditos! Compra no Pix aí em cima");return}
+ if(creditos<=0){alert("Sem créditos! Compra 10 por R$1 no Pix 💸");return}
  let r=cv.getBoundingClientRect(),s=26*zoom;
  let x=Math.floor((e.clientX-r.left+camX)/s);
  let y=Math.floor((e.clientY-r.top+camY)/s);
@@ -72,22 +81,20 @@ cv.addEventListener("pointerup",e=>{
 });
 document.getElementById("comprar").onclick=async()=>{
  let box=document.getElementById("pix");
- box.style.display="block";box.innerText="Gerando Pix...";
+ box.style.display="block";box.innerText="Gerando Pix...";desenhar();
  try{
-  let r=await fetch(API+"/criar-pix",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({valor:1,quantidade:10})});
+  let r=await fetch(API+"/criar-pix",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({valor:1})});
   let d=await r.json();
-  let codigo=d.qr_code||d.qrCode||d.copia_cola||d.pix||(d.point_of_interaction&&d.point_of_interaction.transaction_data&&d.point_of_interaction.transaction_data.qr_code);
-  if(!codigo){box.innerText="Erro: "+JSON.stringify(d);return}
-  box.innerHTML="Copia esse código e paga no teu banco:<br><br>"+codigo+"<br><br><button onclick=\"navigator.clipboard.writeText('"+codigo+"');alert('Copiado!')\">Copiar código Pix</button>";
-  let id=d.id||d.payment_id;
-  if(id){
-   let t=setInterval(async()=>{
-    let rr=await fetch(API+"/status?id="+id);
-    let dd=await rr.json();
-    if(dd.status=="approved"||dd.aprovado){clearInterval(t);creditos+=10;mostrar();box.innerText="Pago! +10 créditos 🎉"}
-   },4000);
-  }
- }catch(e){box.innerText="Erro de conexão: "+e}
+  if(!d.qr_code){box.innerText="Erro: "+JSON.stringify(d);return}
+  box.innerHTML="Paga esse Pix de <b>R$1</b> e ganha 10 pintadas:<br><br>"+d.qr_code+"<br><br><button id='copiar'>📋 Copiar código Pix</button>";
+  document.getElementById("copiar").onclick=()=>{navigator.clipboard.writeText(d.qr_code);alert("Copiado! Agora paga no teu banco")};
+  desenhar();
+  let t=setInterval(async()=>{
+   let rr=await fetch(API+"/status?id="+d.id);
+   let dd=await rr.json();
+   if(dd.status=="approved"){clearInterval(t);creditos+=10;mostrar();box.innerHTML="✅ Pago! +10 créditos 🎉";desenhar()}
+  },4000);
+ }catch(e){box.innerText="Erro: "+e}
 };
 mostrar();desenhar();
 </script>
