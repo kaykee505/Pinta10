@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinta10 - Pinte por R$ 0,10</title>
+<style>
+body{font-family:Arial;text-align:center;background:#111;color:#fff;margin:0;padding:15px}
+#mural{display:grid;grid-template-columns:repeat(50,1fr);width:95vw;height:95vw;max-width:500px;max-height:500px;margin:15px auto;background:#fff;border:3px solid #fff}
+.q{border:1px solid #eee;cursor:pointer}
+.cor{width:38px;height:38px;border-radius:50%;border:3px solid #fff;margin:4px;cursor:pointer}
+.sel{border-color:#00ff88;transform:scale(1.15)}
+button{background:#00c853;color:#fff;border:0;padding:14px 25px;border-radius:30px;font-size:18px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🎨 Pinta10</h1>
+<p>Pinte um quadradinho por apenas <b>R$ 0,10</b><br>Outro pode pintar por cima!</p>
+<p>Créditos: <b id="cred">10</b> pintadas</p>
+<div id="cores"></div>
+<div id="mural"></div>
+<button onclick="alert('Em breve Pix! Por enquanto é teste grátis')">Comprar pintadas no Pix</button>
+<script>
+let cor='#ff0000', cred=10;
+const cores=['#ff0000','#0000ff','#00c853','#ffeb3b','#000000','#ffffff','#ff9800','#9c27b0','#ff4081','#795548'];
+cores.forEach(c=>{
+  let b=document.createElement('button');
+  b.className='cor'+(c==cor?' sel':''); b.style.background=c;
+  b.onclick=()=>{cor=c;document.querySelectorAll('.cor').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};
+  document.getElementById('cores').appendChild(b);
+});
+for(let i=0;i<2500;i++){
+  let d=document.createElement('div'); d.className='q';
+  d.onclick=()=>{
+    if(cred<=0) return alert('Acabou! Compre mais pintadas');
+    d.style.background=cor; cred--;
+    document.getElementById('cred').innerText=cred;
+  };
+  document.getElementById('mural').appendChild(d);
+}
+</script>
+</body>
+</html>
