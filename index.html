@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -9,67 +9,87 @@ body{margin:0;background:#111;color:#fff;text-align:center;font-family:Arial;ove
 #cores{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
 .cor{width:36px;height:36px;border-radius:50%;border:3px solid #444}
 .ativa{border-color:#fff}
-button{width:50px;height:38px;font-size:22px;margin:4px;border-radius:8px;border:0}
+button{padding:10px 16px;font-size:16px;margin:4px;border-radius:10px;border:0}
+#comprar{background:#00c853;color:#fff;font-weight:bold}
 canvas{background:#fff;display:block;touch-action:none}
+#pix{display:none;background:#222;padding:12px;word-break:break-all;font-size:12px;max-height:130px;overflow:auto}
 </style>
 </head>
 <body>
-<h2>Pinta10 - 1 bilhao de quadrados</h2>
-<div>Creditos: <b id="num">10</b></div>
+<h2>Pinta10 - 1 bilhão de quadrados</h2>
+<div>Créditos: <b id="num">10</b></div>
 <div id="cores"></div>
 <button id="mais">+</button><button id="menos">-</button>
+<button id="comprar">Comprar 10 pintadas no Pix</button>
+<div id="pix"></div>
 <canvas id="tela"></canvas>
 <script>
-var API="https://pinta10-api.kayke9305.workers.dev";
-var cores=["red","orange","yellow","green","cyan","blue","purple","pink","black","white","brown","gray"];
-var cor="red",creditos=10,zoom=1,camX=0,camY=0,pixels={};
-fetch(API+"/pixels").then(function(r){return r.json()}).then(function(p){pixels=p;desenhar()});
-var div=document.getElementById("cores");
-cores.forEach(function(c){
- var b=document.createElement("div");
- b.className="cor";b.style.background=c;
- if(c=="red")b.classList.add("ativa");
- b.onclick=function(){cor=c;var t=document.querySelectorAll(".cor");for(var i=0;i<t.length;i++)t[i].classList.remove("ativa");b.classList.add("ativa")};
+const API="https://pinta10-api.kayke9305.workers.dev";
+let cores=["red","orange","yellow","green","cyan","blue","purple","pink","black","white","brown","gray"];
+let cor="red",creditos=+localStorage.getItem("cred")||10,zoom=1,camX=0,camY=0,pixels={};
+try{pixels=JSON.parse(localStorage.getItem("p10")||"{}")}catch(e){}
+let div=document.getElementById("cores");
+cores.forEach(c=>{
+ let b=document.createElement("div");b.className="cor"+(c==cor?" ativa":"");b.style.background=c;
+ b.onclick=()=>{cor=c;document.querySelectorAll(".cor").forEach(x=>x.classList.remove("ativa"));b.classList.add("ativa")};
  div.appendChild(b);
 });
-var cv=document.getElementById("tela"),ctx=cv.getContext("2d");
+let cv=document.getElementById("tela"),ctx=cv.getContext("2d");
+function mostrar(){document.getElementById("num").innerText=creditos;localStorage.setItem("cred",creditos)}
 function desenhar(){
- cv.width=window.innerWidth;cv.height=window.innerHeight-210;
+ cv.width=innerWidth;cv.height=innerHeight-260;
  ctx.fillStyle="white";ctx.fillRect(0,0,cv.width,cv.height);
- var s=26*zoom,x0=Math.floor(camX/s),y0=Math.floor(camY/s);
- var x1=x0+Math.ceil(cv.width/s)+1,y1=y0+Math.ceil(cv.height/s)+1;
- for(var x=x0;x<x1;x++)for(var y=y0;y<y1;y++){
-  var c=pixels[x+","+y];
+ let s=26*zoom,x0=Math.floor(camX/s),y0=Math.floor(camY/s);
+ let x1=x0+Math.ceil(cv.width/s)+1,y1=y0+Math.ceil(cv.height/s)+1;
+ for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++){
+  let c=pixels[x+","+y];
   if(c){ctx.fillStyle=c;ctx.fillRect(x*s-camX,y*s-camY,s,s)}
  }
  ctx.strokeStyle="#ccc";ctx.beginPath();
- for(var x=x0;x<=x1;x++){ctx.moveTo(x*s-camX,0);ctx.lineTo(x*s-camX,cv.height)}
- for(var y=y0;y<=y1;y++){ctx.moveTo(0,y*s-camY);ctx.lineTo(cv.width,y*s-camY)}
+ for(let x=x0;x<=x1;x++){ctx.moveTo(x*s-camX,0);ctx.lineTo(x*s-camX,cv.height)}
+ for(let y=y0;y<=y1;y++){ctx.moveTo(0,y*s-camY);ctx.lineTo(cv.width,y*s-camY)}
  ctx.stroke();
 }
-document.getElementById("mais").onclick=function(){zoom=zoom*1.3;desenhar()};
-document.getElementById("menos").onclick=function(){zoom=zoom/1.3;desenhar()};
-var apertou=false,moveu=false,px=0,py=0;
-cv.addEventListener("pointerdown",function(e){apertou=true;moveu=false;px=e.clientX;py=e.clientY});
-cv.addEventListener("pointermove",function(e){
+document.getElementById("mais").onclick=()=>{zoom*=1.3;desenhar()};
+document.getElementById("menos").onclick=()=>{zoom/=1.3;desenhar()};
+let apertou=false,moveu=false,px=0,py=0;
+cv.addEventListener("pointerdown",e=>{apertou=true;moveu=false;px=e.clientX;py=e.clientY});
+cv.addEventListener("pointermove",e=>{
  if(!apertou)return;
- var dx=e.clientX-px,dy=e.clientY-py;
+ let dx=e.clientX-px,dy=e.clientY-py;
  if(Math.abs(dx)+Math.abs(dy)>8)moveu=true;
  if(moveu){camX-=dx;camY-=dy;px=e.clientX;py=e.clientY;desenhar()}
 });
-cv.addEventListener("pointerup",function(e){
+cv.addEventListener("pointerup",e=>{
  apertou=false;if(moveu)return;
- if(creditos<=0){alert("Sem creditos! Espera 30 segundos");return}
- var r=cv.getBoundingClientRect(),s=26*zoom;
- var x=Math.floor((e.clientX-r.left+camX)/s);
- var y=Math.floor((e.clientY-r.top+camY)/s);
- if(x<-15811||x>15811||y<-15811||y>15811){alert("Fim do 1 bilhao!");return}
+ if(creditos<=0){alert("Sem créditos! Compra no Pix aí em cima");return}
+ let r=cv.getBoundingClientRect(),s=26*zoom;
+ let x=Math.floor((e.clientX-r.left+camX)/s);
+ let y=Math.floor((e.clientY-r.top+camY)/s);
  pixels[x+","+y]=cor;
- fetch(API+"/paint",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({x:x,y:y,cor:cor})});
- creditos--;document.getElementById("num").innerText=creditos;desenhar();
+ localStorage.setItem("p10",JSON.stringify(pixels));
+ creditos--;mostrar();desenhar();
 });
-setInterval(function(){if(creditos<10){creditos++;document.getElementById("num").innerText=creditos}},30000);
-desenhar();
+document.getElementById("comprar").onclick=async()=>{
+ let box=document.getElementById("pix");
+ box.style.display="block";box.innerText="Gerando Pix...";
+ try{
+  let r=await fetch(API+"/criar-pix",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({valor:1,quantidade:10})});
+  let d=await r.json();
+  let codigo=d.qr_code||d.qrCode||d.copia_cola||d.pix||(d.point_of_interaction&&d.point_of_interaction.transaction_data&&d.point_of_interaction.transaction_data.qr_code);
+  if(!codigo){box.innerText="Erro: "+JSON.stringify(d);return}
+  box.innerHTML="Copia esse código e paga no teu banco:<br><br>"+codigo+"<br><br><button onclick=\"navigator.clipboard.writeText('"+codigo+"');alert('Copiado!')\">Copiar código Pix</button>";
+  let id=d.id||d.payment_id;
+  if(id){
+   let t=setInterval(async()=>{
+    let rr=await fetch(API+"/status?id="+id);
+    let dd=await rr.json();
+    if(dd.status=="approved"||dd.aprovado){clearInterval(t);creditos+=10;mostrar();box.innerText="Pago! +10 créditos 🎉"}
+   },4000);
+  }
+ }catch(e){box.innerText="Erro de conexão: "+e}
+};
+mostrar();desenhar();
 </script>
 </body>
 </html>
