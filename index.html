@@ -1,3 +1,4 @@
+<!--comeco-->
 <!DOCTYPE html>
 <html>
 <head>
@@ -18,7 +19,8 @@ canvas{background:#fff;display:block;touch-action:none}
 </style>
 </head>
 <body>
-<h2>Pinta10 - 1 bilhao</h2>
+<h2>Pinta10</h2>
+<div>Arrasta pra andar pelo infinito</div>
 <div>Creditos: <b id="num">10</b></div>
 <div id="cores"></div>
 <button id="mais">+</button>
@@ -28,100 +30,95 @@ canvas{background:#fff;display:block;touch-action:none}
 var cores="red,orange,yellow,green,cyan,blue,purple,pink,black,white,brown,gray".split(",");
 var cor="red",creditos=10,zoom=1;
 var camX=0,camY=0,pixels={};
-try{pixels=JSON.parse(localStorage.getItem("p10")||"{}")}catch(e){}var div=document.getElementById("cores");
+try{pixels=JSON.parse(localStorage.getItem("p10")||"{}")}catch(e){}
+var div=document.getElementById("cores");
 cores.forEach(function(c){
 var b=document.createElement("div");
-b.className="cor";
+b.className="cor"+(c==cor?" ativa":"");
 b.style.background=c;
-if(c=="red")b.classList.add("ativa");
 b.onclick=function(){
 cor=c;
-var t=document.querySelectorAll(".cor");
-for(var i=0;i<t.length;i++)
-t[i].classList.remove("ativa");
+var els=document.querySelectorAll(".cor");
+els.forEach(function(e){e.classList.remove("ativa")});
 b.classList.add("ativa");
 };
 div.appendChild(b);
 });
-var cv=document.getElementById("tela");
-var ctx=cv.getContext("2d");
+var tela=document.getElementById("tela");
+var ctx=tela.getContext("2d");
+function tamanho(){
+tela.width=innerWidth;
+tela.height=innerHeight-220;
+desenhar();
+}
 function desenhar(){
-cv.width=window.innerWidth;
-cv.height=window.innerHeight-210;
-ctx.fillStyle="white";
-ctx.fillRect(0,0,cv.width,cv.height);
-var s=26*zoom;
-var x0=Math.floor(camX/s);
-var y0=Math.floor(camY/s);
-var x1=x0+Math.ceil(cv.width/s)+1;
-var y1=y0+Math.ceil(cv.height/s)+1;
-for(var x=x0;x<x1;x++)
-for(var y=y0;y<y1;y++){
-var c=pixels[x+","+y];
-if(c){
-ctx.fillStyle=c;
-ctx.fillRect(x*s-camX,y*s-camY,s,s);
+ctx.fillStyle="#fff";
+ctx.fillRect(0,0,tela.width,tela.height);
+var s=20*zoom;
+for(var k in pixels){
+var p=k.split(",");
+var x=(+p[0]-camX)*s;
+var y=(+p[1]-camY)*s;
+ctx.fillStyle=pixels[k];
+ctx.fillRect(x,y,s,s);
+}
+ctx.strokeStyle="#eee";
+for(var x=0;x<tela.width;x+=s){
+ctx.beginPath();ctx.moveTo(x,0);
+ctx.lineTo(x,tela.height);ctx.stroke();
+}
+for(var y=0;y<tela.height;y+=s){
+ctx.beginPath();ctx.moveTo(0,y);
+ctx.lineTo(tela.width,y);ctx.stroke();
 }
 }
-ctx.strokeStyle="#ccc";
-ctx.beginPath();
-for(var x=x0;x<=x1;x++){
-ctx.moveTo(x*s-camX,0);
-ctx.lineTo(x*s-camX,cv.height);
-}
-for(var y=y0;y<=y1;y++){
-ctx.moveTo(0,y*s-camY);
-ctx.lineTo(cv.width,y*s-camY);
-}
-ctx.stroke();
-}document.getElementById("mais").onclick=
-function(){zoom=zoom*1.3;desenhar()};//continua
-ElementById("menos").onclick=
-function(){zoom=zoom/1.3;desenhar()};
-var apertou=false,moveu=false,px=0,py=0;
-cv.addEventListener("pointerdown",
-function(e){
-apertou=true;moveu=false;
-px=e.clientX;py=e.clientY;
+document.getElementById("mais").onclick=function(){
+zoom=Math.min(4,zoom*1.25);desenhar();
+};
+document.getElementById("menos").onclick=function(){
+zoom=Math.max(0.25,zoom/1.25);desenhar();
+};
+var arrastando=false,mexeu=false;
+var ultX=0,ultY=0;
+tela.addEventListener("pointerdown",function(e){
+arrastando=true;mexeu=false;
+ultX=e.clientX;ultY=e.clientY;
 });
-cv.addEventListener("pointermove",
-function(e){
-if(!apertou)return;
-var dx=e.clientX-px,dy=e.clientY-py;
-if(Math.abs(dx)+Math.abs(dy)>8)moveu=true;
-if(moveu){
-camX-=dx;camY-=dy;
-px=e.clientX;py=e.clientY;
+tela.addEventListener("pointermove",function(e){
+if(!arrastando)return;
+var dx=e.clientX-ultX;
+var dy=e.clientY-ultY;
+if(Math.abs(dx)+Math.abs(dy)>6)mexeu=true;
+if(mexeu){
+var s=20*zoom;
+camX-=dx/s;camY-=dy/s;
+ultX=e.clientX;ultY=e.clientY;
 desenhar();
 }
 });
-cv.addEventListener("pointerup",
-function(e){
-apertou=false;
-if(moveu)return;
-if(creditos<=0){
-alert("Sem creditos! Espera 30s");
-return;
-}
-var r=cv.getBoundingClientRect();
-var s=26*zoom;
-var x=Math.floor((e.clientX-r.left+camX)/s);
-var y=Math.floor((e.clientY-r.top+camY)/s);
-pixels[x+","+y]=cor;
-try{localStorage.setItem("p10",
-JSON.stringify(pixels))}catch(e){}
+tela.addEventListener("pointerup",function(e){
+arrastando=false;
+if(mexeu)return;
+if(creditos<=0){alert("Sem creditos!");return}
+var r=tela.getBoundingClientRect();
+var s=20*zoom;
+var gx=Math.floor((e.clientX-r.left)/s+camX);
+var gy=Math.floor((e.clientY-r.top)/s+camY);
+pixels[gx+","+gy]=cor;
 creditos--;
-document.getElementById("num").innerText=creditos;
+document.getElementById("num").textContent=creditos;
+localStorage.setItem("p10",JSON.stringify(pixels));
 desenhar();
 });
 setInterval(function(){
 if(creditos<10){
 creditos++;
-document.getElementById("num").innerText=creditos;
+document.getElementById("num").textContent=creditos;
 }
 },30000);
-desenhar();
+tamanho();
+addEventListener("resize",tamanho);
 </script>
 </body>
 </html>
-document.get
+<!--fim-->
