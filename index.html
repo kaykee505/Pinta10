@@ -1,37 +1,45 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Pinta10</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#111;color:#fff;text-align:center;overflow:hidden}
-h1{font-size:26px;padding:8px}
-#cores{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:5px}
-.cor{width:38px;height:38px;border-radius:50%;border:3px solid #333}
-.cor.ativa{border-color:#fff;transform:scale(1.15)}
-button{width:52px;height:40px;font-size:24px;border:none;border-radius:10px;margin:5px}
-canvas{background:#fff;display:block;margin:auto;touch-action:none}
+body{margin:0;background:#111;color:#fff;text-align:center;font-family:Arial;overflow:hidden}
+#cores{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
+.cor{width:36px;height:36px;border-radius:50%;border:3px solid #444}
+.ativa{border-color:#fff}
+button{width:50px;height:38px;font-size:22px;margin:4px;border-radius:8px;border:0}
+canvas{background:#fff;display:block;touch-action:none}
 </style>
 </head>
 <body>
-<h1>🎨 Pinta10</h1>
-<div>Créditos: <b id="num">10</b></div>
+<h2>Pinta10 - 1 bilhao de quadrados</h2>
+<div>Creditos: <b id="num">10</b></div>
 <div id="cores"></div>
-<button onclick="zoom*=1.3;desenhar()">+</button>
-<button onclick="zoom/=1.3;desenhar()">-</button>
+<button id="mais">+</button><button id="menos">-</button>
 <canvas id="tela"></canvas>
-<p>Arrasta pra andar pelo infinito. Toca pra pintar.</p>
 <script>
-const cores=["#f00","#ff7f00","#ff0","#0c5","#0bf","#30f","#a0f","#f48","#000","#fff","#795548","#999"];
-let cor=cores[0],creditos=10,zoom=1,camX=0,camY=0;
-let pixels=JSON.parse(localStorage.getItem("pinta10inf")||"{}");
-const div=document.getElementById("cores");
-cores.forEach((c,i)=>{
- let b=document.createElement("div");b.className="cor"+(i?"":" ativa");b.style.background=c;
- b.onclick=()=>{cor=c;document.querySelectorAll(".cor").forEach(x=>x.classList.remove("ativa"));b.classList.add("ativa")};
+var cores=["red","orange","yellow","green","cyan","blue","purple","pink","black","white","brown","gray"];
+var cor="red",creditos=10,zoom=1,camX=0,camY=0,pixels={};
+try{pixels=JSON.parse(localStorage.getItem("p10")||"{}")}catch(e){}
+var div=document.getElementById("cores");
+cores.forEach(function(c){
+ var b=document.createElement("div");
+ b.className="cor";b.style.background=c;
+ if(c=="red")b.classList.add("ativa");
+ b.onclick=function(){cor=c;var t=document.querySelectorAll(".cor");for(var i=0;i<t.length;i++)t[i].classList.remove("ativa");b.classList.add("ativa")};
  div.appendChild(b);
 });
-const cv=document.getElementById("tela"),ctx=cv.getContext("2d");
-function tamanho(){cv.width=inner
+var cv=document.getElementById("tela"),ctx=cv.getContext("2d");
+function desenhar(){
+ cv.width=window.innerWidth;cv.height=window.innerHeight-210;
+ ctx.fillStyle="white";ctx.fillRect(0,0,cv.width,cv.height);
+ var s=26*zoom,x0=Math.floor(camX/s),y0=Math.floor(camY/s);
+ var x1=x0+Math.ceil(cv.width/s)+1,y1=y0+Math.ceil(cv.height/s)+1;
+ for(var x=x0;x<x1;x++)for(var y=y0;y<y1;y++){
+  var c=pixels[x+","+y];
+  if(c){ctx.fillStyle=c;ctx.fillRect(x*s-camX,y*s-camY,s,s)}
+ }
+ ctx.strokeStyle="#ccc";ctx.beginPath();
+ for(var x=x0;x<=x1;x++){ctx.moveTo(x*s-camX,0);ctx.lineTo(x*s-camX,cv
