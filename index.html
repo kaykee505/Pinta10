@@ -34,8 +34,8 @@ canvas{background:#fff;display:block;touch-action:none;border-top:4px solid #00e
 <canvas id="tela"></canvas>
 <script>
 const API="https://pinta10-api.kayke9305.workers.dev";
-let cores=["red","orange","yellow","green","cyan","blue","purple","pink","black","white","brown","gray"];
-let cor="red",creditos=+localStorage.getItem("cred")||10,zoom=1,camX=0,camY=0,pixels={};
+let cores=["#ff0000","#ff7f00","#ffff00","#00c853","#00b0ff","#2962ff","#aa00ff","#ff4081","#795548","#000000","#ffffff"];
+let cor="#ff0000",creditos=+localStorage.getItem("cred")||10,zoom=1,camX=0,camY=0,pixels={};
 try{pixels=JSON.parse(localStorage.getItem("p10")||"{}")}catch(e){}
 let div=document.getElementById("cores");
 cores.forEach(c=>{
